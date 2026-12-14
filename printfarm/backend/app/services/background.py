@@ -37,19 +37,19 @@ def periodic_checks(db: Session) -> dict:
         for item in analytics.stock_summary(db, org.id):
             if item["low"] and _once_per(db, org.id, "trigger.low_stock", item["material_id"], 24):
                 automation.fire(db, org.id, "low_stock", {
-                    "material_id": item["material_id"], "link": "/materials",
+                    "material_id": item["material_id"], "link": "/filamentos",
                     "message": f"{item['type']} {item['color']}: {item['available_grams']:.0f} g disponíveis (limite {item['low_stock_grams']:.0f} g)."})
                 fired["low_stock"] += 1
         for o in db.scalars(select(Order).where(Order.organization_id == org.id, Order.status.in_(analytics.OPEN_ORDER),
                                                 Order.due_at.is_not(None))):
             if as_utc(o.due_at) < now and _once_per(db, org.id, "trigger.order_overdue", o.id, 24):
-                automation.fire(db, org.id, "order_overdue", {"order_id": o.id, "link": f"/orders?id={o.id}",
+                automation.fire(db, org.id, "order_overdue", {"order_id": o.id, "link": f"/pedidos?id={o.id}",
                                                               "message": f"Pedido {o.code} ({o.customer}) passou do prazo."})
                 fired["order_overdue"] += 1
         for d in due_items(db, org.id):
             if d["due"] and _once_per(db, org.id, "trigger.maintenance_due", f"{d['printer_id'][:16]}{d['plan_id'][:16]}", 24):
                 automation.fire(db, org.id, "maintenance_due", {
-                    "printer_id": d["printer_id"], "plan_id": d["plan_id"], "task_type": d["task_type"], "link": "/maintenance",
+                    "printer_id": d["printer_id"], "plan_id": d["plan_id"], "task_type": d["task_type"], "link": "/manutencao",
                     "message": f"{d['printer']}: {d['plan']} — " + "; ".join(d["reasons"])})
                 fired["maintenance_due"] += 1
     return fired

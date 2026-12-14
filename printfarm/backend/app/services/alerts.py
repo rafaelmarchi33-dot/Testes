@@ -69,4 +69,4 @@ def _notify(db: Session, alert: AIAlert, printer: Printer | None, event_type: st
     if alert.confidence is not None:
         body = f"Confiança {alert.confidence:.0%}. " + body
     notify(db, alert.organization_id, event_type, f"[{LEVEL_PT[alert.level]}] {name}: {alert.title}", body,
-           severity=alert.level, link=f"/alerts?id={alert.id}", dedupe_key=f"alert:{alert.id}:{alert.level}")
+           severity=alert.level, link=f"/ia?tab=alerts&id={alert.id}", dedupe_key=f"alert:{alert.id}:{alert.level}")

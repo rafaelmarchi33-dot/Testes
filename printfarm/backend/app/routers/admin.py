@@ -214,7 +214,7 @@ def set_pref(body: PrefIn, user: User = Depends(current_user), db: Session = Dep
 PROVIDERS = {
     "telegram": {"label": "Telegram", "secrets": ["bot_token"], "config": ["default_recipient"],
                  "help": "Crie um bot com @BotFather e informe o chat_id de destino."},
-    "email": {"label": "E-mail (SMTP)", "secrets": ["password"], "config": ["host", "port", "user", "from"],
+    "email": {"label": "E-mail (SMTP)", "secrets": ["password"], "config": ["host", "port", "user", "from", "default_recipient"],
               "help": "Qualquer servidor SMTP com STARTTLS."},
     "whatsapp": {"label": "WhatsApp Business (Cloud API)", "secrets": ["access_token"],
                  "config": ["phone_number_id", "default_recipient"],
@@ -337,16 +337,16 @@ def search(q: str, user: User = Depends(current_user), db: Session = Depends(get
     like = f"%{q.strip()}%"
     out = []
     if has_permission(user, "printers.view"):
-        out += [{"type": "Impressora", "label": p.name, "sub": f"{p.brand} {p.model}", "link": f"/printers/{p.id}"}
+        out += [{"type": "Impressora", "label": p.name, "sub": f"{p.brand} {p.model}", "link": f"/impressoras/{p.id}"}
                 for p in db.scalars(org_select(Printer, user).where(Printer.name.ilike(like) | Printer.serial.ilike(like)).limit(5))]
     if has_permission(user, "orders.view"):
-        out += [{"type": "Pedido", "label": o.code, "sub": o.customer, "link": f"/orders?id={o.id}"}
+        out += [{"type": "Pedido", "label": o.code, "sub": o.customer, "link": f"/pedidos?id={o.id}"}
                 for o in db.scalars(org_select(Order, user).where(Order.code.ilike(like) | Order.customer.ilike(like)).limit(5))]
     if has_permission(user, "products.view"):
-        out += [{"type": "Produto", "label": p.name, "sub": p.sku or "", "link": f"/products?id={p.id}"}
+        out += [{"type": "Produto", "label": p.name, "sub": p.sku or "", "link": f"/produtos?id={p.id}"}
                 for p in db.scalars(org_select(Product, user).where(Product.name.ilike(like) | Product.sku.ilike(like)).limit(5))]
     if has_permission(user, "queue.view"):
-        out += [{"type": "Trabalho", "label": j.name, "sub": j.status, "link": "/queue"}
+        out += [{"type": "Trabalho", "label": j.name, "sub": j.status, "link": "/fila"}
                 for j in db.scalars(org_select(PrintJob, user).where(PrintJob.name.ilike(like)).limit(5))]
     return out
 

@@ -111,7 +111,7 @@ def process(db: Session, printer: Printer, data: dict, ts: datetime | None = Non
         event(db, printer, "offline", "Impressora sem comunicação")
         notify(db, printer.organization_id, "printer_offline", f"{printer.name} está offline",
                "O gateway não recebe dados da impressora.", severity="attention",
-               link=f"/printers/{printer.id}", dedupe_key=f"offline:{printer.id}", dedupe_minutes=60)
+               link=f"/impressoras/{printer.id}", dedupe_key=f"offline:{printer.id}", dedupe_minutes=60)
         summary["transitions"].append("offline")
     elif prev == "offline" and status != "offline" and history is None:
         event(db, printer, "online", f"Impressora online ({STATUS_PT.get(status, status)})")
@@ -226,7 +226,7 @@ def _finish_history(db: Session, printer: Printer, h: PrintHistory, outcome: str
         if spool.remaining_grams <= (spool.material.low_stock_grams if spool.material else 0) * 0.25:
             notify(db, printer.organization_id, "low_filament", f"Bobina {spool.code or spool.id[:6]} quase vazia",
                    f"Restam {spool.remaining_grams:.0f} g de {spool.material.type} {spool.material.color}.",
-                   severity="attention", link="/materials", dedupe_key=f"spool-low:{spool.id}", dedupe_minutes=720)
+                   severity="attention", link="/filamentos", dedupe_key=f"spool-low:{spool.id}", dedupe_minutes=720)
 
     cpg, _ = cost_per_gram(db, printer.organization_id, h.material, h.color)
     if spool is not None and spool.initial_grams:
@@ -267,7 +267,7 @@ def _finish_history(db: Session, printer: Printer, h: PrintHistory, outcome: str
     event(db, printer, f"print_{outcome}", f"Impressão {label}: {h.file_name or ''}", {"history_id": h.id})
     if outcome == "success":
         notify(db, printer.organization_id, "print_finished", f"{printer.name}: impressão concluída",
-               h.file_name or "", severity="info", link=f"/printers/{printer.id}", dedupe_key=f"done:{h.id}")
+               h.file_name or "", severity="info", link=f"/impressoras/{printer.id}", dedupe_key=f"done:{h.id}")
         automation.fire(db, printer.organization_id, "print_finished", {"printer_id": printer.id, "history_id": h.id})
     elif outcome in ("failed", "interrupted"):
         create_alert(db, printer, org_id=printer.organization_id, kind="interruption", level="critical",

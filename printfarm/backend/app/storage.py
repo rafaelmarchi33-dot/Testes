@@ -41,17 +41,20 @@ class LocalStorage:
             p.unlink()
 
 
-class S3Storage:  # pragma: no cover - requer serviço externo
+class S3Storage:
     def __init__(self):
         import boto3  # dependência opcional
 
         s = get_settings()
         self.bucket = s.s3_bucket
-        self.client = boto3.client("s3", endpoint_url=s.s3_endpoint_url, region_name=s.s3_region)
+        self.sse = s.s3_server_side_encryption
+        self.client = boto3.client("s3", endpoint_url=s.s3_endpoint_url or None, region_name=s.s3_region or None)
 
     def put(self, key, data, content_type=None):
         extra = {"ContentType": content_type} if content_type else {}
-        self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ServerSideEncryption="AES256", **extra)
+        if self.sse:
+            extra["ServerSideEncryption"] = self.sse
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=data, **extra)
 
     def get(self, key):
         return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()

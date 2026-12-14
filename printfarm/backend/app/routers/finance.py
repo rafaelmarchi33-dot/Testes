@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..db import get_db, utcnow
+from ..security import has_permission
 from ..deps import audit, get_owned, org_select, require
 from ..models import (
     Cost, Expense, MaintenancePlan, MaintenanceRecord, Organization, Printer, Product, User,
@@ -80,7 +81,7 @@ def dashboard(period: str = "30d", start: str | None = None, end: str | None = N
               product_id: str | None = None, material: str | None = None,
               user: User = Depends(require("dashboard.view")), db: Session = Depends(get_db)):
     data = analytics.dashboard(db, user.organization_id, _tz(db, user), period, start, end, printer_id, product_id, material)
-    if "finance.view" not in (user.role.permissions or []):
+    if not has_permission(user, "finance.view"):
         data["kpis"].pop("estimated_cost", None)
     return data
 

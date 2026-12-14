@@ -15,3 +15,4 @@ reportlab>=4.2
 python-multipart>=0.0.20
 cryptography>=44
 defusedxml>=0.7
+boto3>=1.35  # só usado com STORAGE_BACKEND=s3

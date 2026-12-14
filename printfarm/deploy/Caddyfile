@@ -1,0 +1,33 @@
+# Proxy reverso com HTTPS automático (Let's Encrypt). DOMAIN e ACME_EMAIL vêm do .env.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API REST, WebSocket da interface (/ws/ui) e WebSocket dos gateways (/ws/gateway) → FastAPI
+	@api path /api/* /ws/*
+	handle @api {
+		reverse_proxy api:8000 {
+			# WebSockets longos: sem timeout de leitura; o gateway envia ping a cada 20 s
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

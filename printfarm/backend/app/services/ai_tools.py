@@ -187,7 +187,7 @@ def propose_distribution(db, org_id, conversation_id: str | None = None):
         ids.append(act.id)
     if ids:
         notify(db, org_id, "ai_action_pending", f"{len(ids)} envio(s) sugerido(s) pela IA aguardando aprovação",
-               link="/ai?tab=actions")
+               link="/ia?tab=actions")
     return {"proposed": [dict(a, action_id=i) for a, i in zip(plan, ids)],
             "note": "Nenhum trabalho foi enviado: aprove cada ação na aba Ações da IA." if plan else
                     "Nenhuma combinação válida (verifique validação dos trabalhos, material carregado e impressoras livres)."}
@@ -203,7 +203,7 @@ def propose_printer_action(db, org_id, printer: str, action: str, reason: str, c
                    params={"printer_id": p.id}, rationale=reason[:1000])
     db.add(act)
     db.flush()
-    notify(db, org_id, "ai_action_pending", f"IA sugere {action} em {p.name}", reason[:300], link="/ai?tab=actions")
+    notify(db, org_id, "ai_action_pending", f"IA sugere {action} em {p.name}", reason[:300], link="/ia?tab=actions")
     return {"action_id": act.id, "status": "pending", "note": "Aguardando aprovação humana."}
 
 

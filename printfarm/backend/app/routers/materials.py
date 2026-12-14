@@ -142,6 +142,7 @@ def update_spool(spool_id: str, body: SpoolPatch, request: Request, user: User =
             get_owned(db, Printer, data["printer_id"], user)
             data.setdefault("status", "loaded")
         else:
+            data["printer_id"] = None
             data.setdefault("status", "stock")
             data["ams_slot"] = None
     if "remaining_grams" in data and data["remaining_grams"] is not None:

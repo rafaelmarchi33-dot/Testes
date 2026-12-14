@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     s3_bucket: str | None = None
     s3_endpoint_url: str | None = None
     s3_region: str | None = None
+    s3_server_side_encryption: str = "AES256"  # vazio desativa (ex.: MinIO sem KMS)
     max_upload_mb: int = 300
 
     # IA (Anthropic Claude)
