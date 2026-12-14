@@ -15,3 +15,4 @@ out/
 .env.local
 frontend/public/sw.js.map
 coverage/
+*.tsbuildinfo
