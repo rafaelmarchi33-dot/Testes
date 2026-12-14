@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m2m-gateway"
+dynamic = ["version"]
+description = "M2M Edge Gateway — conecta impressoras 3D da rede local à nuvem MIND2MATTER"
+requires-python = ">=3.10"
+dependencies = [
+  "websockets>=12",
+  "httpx>=0.27",
+  "paho-mqtt>=2.0",
+  "cryptography>=42",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+m2m-gateway = "m2m_gateway.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "m2m_gateway.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["m2m_gateway*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

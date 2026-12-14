@@ -1,0 +1,26 @@
+[Unit]
+Description=M2M Edge Gateway (MIND2MATTER 3D Print Farm OS)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=m2m-gateway
+Group=m2m-gateway
+Environment=M2M_GATEWAY_DIR=/var/lib/m2m-gateway
+ExecStart=/opt/m2m-gateway/venv/bin/m2m-gateway run
+Restart=always
+RestartSec=5
+# endurecimento
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/m2m-gateway /opt/m2m-gateway
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

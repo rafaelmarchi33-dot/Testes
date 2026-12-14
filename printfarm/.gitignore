@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+data/
+*.db
+*.egg-info/
+build/
+dist/
+node_modules/
+.next/
+out/
+.env
+.env.local
+frontend/public/sw.js.map
+coverage/
