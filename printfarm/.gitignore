@@ -16,3 +16,4 @@ out/
 frontend/public/sw.js.map
 coverage/
 *.tsbuildinfo
+dump.rdb
