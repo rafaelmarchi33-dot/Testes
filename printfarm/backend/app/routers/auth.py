@@ -121,6 +121,7 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     if not user or not user.active or not verify_password(body.password, user.password_hash):
         if user:
             user.failed_logins = (user.failed_logins or 0) + 1
+            audit(db, user.organization_id, "auth.login_failed", user_id=user.id, request=request)
             if user.failed_logins >= s.login_max_attempts:
                 user.locked_until = now + timedelta(minutes=s.login_lockout_minutes)
                 user.failed_logins = 0

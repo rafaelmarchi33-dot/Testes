@@ -38,9 +38,9 @@ export default function Dashboard() {
               <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="!h-9 w-40" aria-label="Início" />
               <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="!h-9 w-40" aria-label="Fim" />
             </>}
-            <Select value={printer} onChange={(e) => setPrinter(e.target.value)} className="!h-9 w-44" aria-label="Impressora"
+            <Select value={printer} onChange={(e) => setPrinter(e.target.value)} className="!h-9 w-60" aria-label="Impressora"
               options={[["", "Todas as impressoras"], ...(printers.data || []).map((p: any) => [p.id, p.name] as [string, string])]} />
-            <Select value={material} onChange={(e) => setMaterial(e.target.value)} className="!h-9 w-36" aria-label="Material"
+            <Select value={material} onChange={(e) => setMaterial(e.target.value)} className="!h-9 w-48" aria-label="Material"
               options={[["", "Todos os materiais"], ...materials.map((m) => [m, m] as [string, string])]} />
           </div>
         } />

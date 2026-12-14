@@ -121,3 +121,31 @@ def test_offline_buffer_flushes_when_cloud_returns(tmp_path):
 
     received, agent = asyncio.run(scenario())
     assert received == [0, 1, 2]
+
+
+def test_sign_update_tool_matches_gateway_verification(tmp_path):
+    import base64
+    import importlib.util
+    import os
+
+    import pytest
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+    from m2m_gateway import updater
+
+    spec = importlib.util.spec_from_file_location("sign_update", os.path.join(os.path.dirname(__file__), "..", "tools", "sign_update.py"))
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    key_path = str(tmp_path / "k.pem")
+    import contextlib
+    import io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        tool.keygen(key_path)
+    pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(out.getvalue().strip()))
+    wheel = tmp_path / "pkg.whl"
+    wheel.write_bytes(b"conteudo")
+    offer = tool.sign(key_path, str(wheel), "0.2.0")
+    updater.verify(offer["version"], offer["sha256"], offer["signature"], key=pub)
+    with pytest.raises(updater.UpdateError):
+        updater.verify("0.2.1", offer["sha256"], offer["signature"], key=pub)

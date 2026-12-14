@@ -150,6 +150,8 @@ function Gateways({ gw }: { gw: ReturnType<typeof useApi<any[]>> }) {
                 <dt className="text-ink-3">Impressoras</dt><dd>{g.printers}</dd>
                 <dt className="text-ink-3">Última mensagem</dt><dd>{ago(g.last_seen_at)}</dd>
                 {g.host_metrics?.cpu_temp != null && <><dt className="text-ink-3">CPU</dt><dd>{num(g.host_metrics.cpu_temp, 1)}°C · carga {num(g.host_metrics.load, 1)}</dd></>}
+                {g.host_metrics?.mem_available_mb != null && <><dt className="text-ink-3">Memória livre</dt><dd>{num(g.host_metrics.mem_available_mb)} MB</dd></>}
+                {g.host_metrics?.disk_free_gb != null && <><dt className="text-ink-3">Disco livre</dt><dd>{num(g.host_metrics.disk_free_gb, 1)} GB</dd></>}
                 {g.host_metrics?.buffered_messages > 0 && <><dt className="text-ink-3">Buffer offline</dt><dd>{g.host_metrics.buffered_messages} mensagens</dd></>}
               </dl>
               <div className="mt-3 flex flex-wrap gap-2">

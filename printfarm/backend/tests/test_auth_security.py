@@ -20,6 +20,11 @@ def test_login_lockout_and_refresh_rotation(client, admin):
         assert client.post("/api/auth/login", json={"email": "admin@teste.com", "password": "errada"}).status_code == 401
     # conta bloqueada mesmo com a senha certa
     assert client.post("/api/auth/login", json={"email": "admin@teste.com", "password": STRONG}).status_code == 423
+    from app.db import SessionLocal
+    from app.models import AuditLog
+    with SessionLocal() as db:
+        actions = [a.action for a in db.query(AuditLog).all()]
+    assert actions.count("auth.login_failed") == 5 and "auth.locked" in actions
 
     refresh = admin["refresh_token"]
     r = client.post("/api/auth/refresh", json={"refresh_token": refresh})

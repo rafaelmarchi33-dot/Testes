@@ -70,6 +70,21 @@ def cmd_status(args, local: LocalConfig):
     }, indent=2, ensure_ascii=False))
 
 
+def cmd_pins(args, local: LocalConfig):
+    """Lista ou remove certificados fixados (TOFU). Pare o serviço antes de remover."""
+    pins = dict(local.get("fingerprints", {}))
+    if args.forget:
+        if args.forget not in pins:
+            print(f"Nenhum certificado fixado para {args.forget}.")
+            sys.exit(1)
+        del pins[args.forget]
+        local.set("fingerprints", pins)
+        print(f"Certificado de {args.forget} removido; será fixado de novo na próxima conexão. "
+              "Confirme antes que a impressora é a mesma (troca de placa/reset).")
+        return
+    print(json.dumps(pins, indent=2))
+
+
 def cmd_discover(args, local: LocalConfig):
     devices = asyncio.run(discovery.discover(args.timeout, http_probe=not args.no_http))
     if not devices:
@@ -116,6 +131,8 @@ def main(argv=None):
     p = sub.add_parser("discover", help="procurar impressoras na rede local")
     p.add_argument("--timeout", type=float, default=8)
     p.add_argument("--no-http", action="store_true")
+    p = sub.add_parser("pins", help="listar/remover certificados TLS fixados das impressoras")
+    p.add_argument("--forget", metavar="PRINTER_ID", help="remove o certificado fixado desta impressora")
     p = sub.add_parser("test-printer", help="validar a conexão com uma impressora sem a nuvem")
     p.add_argument("--adapter", required=True, choices=["bambu_lan", "moonraker", "octoprint"])
     p.add_argument("--host", required=True)
@@ -131,7 +148,7 @@ def main(argv=None):
     directory = Path(args.dir) if args.dir else default_dir()
     local = LocalConfig(directory)
     setup_logging(directory, args.verbose)
-    {"enroll": cmd_enroll, "run": cmd_run, "status": cmd_status, "discover": cmd_discover,
+    {"enroll": cmd_enroll, "run": cmd_run, "status": cmd_status, "discover": cmd_discover, "pins": cmd_pins,
      "test-printer": cmd_test_printer}[args.cmd](args, local)
 
 
